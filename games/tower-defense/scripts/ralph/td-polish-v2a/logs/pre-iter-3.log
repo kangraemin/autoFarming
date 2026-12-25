@@ -1,0 +1,40 @@
+## 분석 결과
+
+### 이미 완료된 항목 (코드에서 확인)
+- **wave.js checkWaveEnd()**: 이미 개별 lives 차감 구현됨 ✅
+- **wave.js getNextWavePreview()/generateWave()**: 둘 다 `_buildWaveComposition()` 공유 ✅
+- **path.js getPathPosition()**: 범위 초과 시 null 반환 ✅
+
+### 미완료 항목 (12개)
+| 우선순위 | 항목 |
+|---------|------|
+| 버그 | particles.js GC 500 threshold |
+| 성능 | offscreen canvas, shadowBlur, gradient 캐시 |
+| DRY | click/touch 통합, _towerBaseType() |
+| UI | 로딩 화면, 패배 화면, landscape lock, 팝업 앵커링, 골드/라이프 강조 |
+| 비주얼 | 파티클 max 200, idle 애니메이션, close call, lives 경고 |
+
+### 다음 수정 대상 (우선순위: 버그 > 성능)
+
+**1. particles.js — GC threshold 제거 + max 200 제한**
+- `updateParticles()`에서 `if (state.particles.length > 500)` 조건 제거
+- 매 프레임 `state.particles = state.particles.filter(p => p.alive)` 실행
+- 파티클 생성 시 `state.particles.length >= 200`이면 생성 스킵
+- 주의: floatingTexts 로직은 이미 매 프레임 정리 — 건드리지 않음
+
+**2. renderer.js — 배경 offscreen canvas 프리렌더**
+- `_bgCanvas`와 `_bgDirty` 플래그 도입
+- `drawBackground()` 내 gradient + grid + path + decoration을 offscreen canvas에 한 번만 렌더
+- resize 시 `_bgDirty = true` 설정
+- `render()` 시작에서 `ctx.drawImage(_bgCanvas, 0, 0)` 호출
+- 주의: stage 전환 시에도 `_bgDirty = true` 설정 필요
+
+**3. synergy.js — shadowBlur 제거**
+- 191-192행, 220-221행의 `ctx.shadowColor`/`ctx.shadowBlur` 제거
+- 시너지 연결선: `ctx.lineWidth`를 약간 두껍게(3→4) + 반투명 색상으로 글로우 느낌 대체
+- 시너지 오라 링: 두 번째 원을 약간 크게 + 낮은 alpha로 그려서 글로우 효과 시뮬레이션
+- 주의: `ctx.shadowBlur = 0` 리셋 코드도 함께 제거
+
+```
+FEEDBACK: 1) particles.js updateParticles()에서 500 threshold 조건 제거, 매 프레임 filter(p => p.alive) 실행, 파티클 생성 함수에서 length >= 200이면 early return. 2) renderer.js에 _bgCanvas/_bgDirty 도입, drawBackground()를 offscreen canvas에 프리렌더, resize/stage변경 시 _bgDirty=true, render()에서 drawImage로 복사. 3) synergy.js 191-192행과 220-221행의 shadowColor/shadowBlur 제거, 연결선은 lineWidth 증가+반투명으로 대체, 오라는 이중 원+낮은 alpha로 대체.
+```

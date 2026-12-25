@@ -1,0 +1,3 @@
+워크로그 기록 완료.
+
+IMPROVED: synergy.js _towerBaseType 별칭 제거 + 적 누출 시 화면 흔들림/빨간 플래시/경고음 close call 피드백 추가

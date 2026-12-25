@@ -1,0 +1,49 @@
+전체 체크리스트 분석 완료. 결과를 정리합니다.
+
+---
+
+## 체크리스트 현황 분석
+
+### 이미 완료된 항목 (17/19)
+
+| 카테고리 | 항목 | 상태 |
+|---------|------|------|
+| 버그 | checkWaveEnd() 개별 lives 차감 | ✅ 완료 |
+| 버그 | preview/generate 동일 로직 | ✅ `_buildWaveComposition()` 공유 |
+| 버그 | getPathPosition() null 반환 | ✅ 완료 |
+| 버그 | 파티클 GC | ✅ 200 cap + 매 프레임 정리 |
+| 성능 | 배경 offscreen canvas | ✅ `state._bgCanvas` |
+| 성능 | shadowBlur 제거 | ✅ 사용 안 함 |
+| 성능 | radial gradient 캐시 | ✅ 3종 캐시 구현 |
+| DRY | click/touch 통합 | ✅ `handleCanvasInput(x,y)` |
+| UI | 로딩 화면 | ✅ CSS 스피너 |
+| UI | 패배 화면 피드백 | ✅ stats 표시 |
+| UI | landscape orientation lock | ✅ meta + portrait warning |
+| UI | 타워 팝업 앵커링 | ✅ 20px 오프셋 + viewport clamp |
+| UI | 골드/라이프 시각 강조 | ✅ flash + pulse |
+| 비주얼 | 파티클 max 200 제한 | ✅ |
+| 비주얼 | 타워 idle scale bob | ✅ 2% 변동 |
+| 비주얼 | Lives < 5 빨간 펄스 | ✅ CSS animation |
+
+### 미완료 항목 (2개)
+
+**1. DRY: `_towerBaseType()` 중복 제거** — `getTowerBaseType()` 유틸 존재하나 3곳에서 미사용:
+- `tower.js:34` — `CONFIG.TOWER_TYPES[tower.type]` (upgradeTower)
+- `tower.js:48` — `CONFIG.TOWER_TYPES[tower.type]` (sellTower)  
+- `tower.js:136` — `tower.type === 'arrow' || tower.fusedSpec?.baseType === 'arrow'` (인라인 체크)
+- `projectile.js:10` — `tower.type === 'cannon'` (연기 효과)
+
+**2. 비주얼: "close call" 피드백** — 출구 근처 적 처치 시 빨간 플래시. 구현 없음.
+
+---
+
+## 우선순위 선정
+
+두 항목 모두 수정 대상. DRY가 먼저 (잠재 버그 방지), 비주얼이 다음.
+
+```
+FEEDBACK: 
+1. [DRY] tower.js — upgradeTower(line 34), sellTower(line 48)에서 CONFIG.TOWER_TYPES[tower.type]을 CONFIG.TOWER_TYPES[getTowerBaseType(tower)]로 변경. tower.js:136의 인라인 체크를 getTowerBaseType(tower) === 'arrow'로 단순화. projectile.js:10의 tower.type === 'cannon'도 getTowerBaseType(tower) === 'cannon'으로 변경. 주의: getTowerBaseType은 utils.js에서 이미 전역 함수로 존재하므로 import 불필요. Regression 방지: fused tower의 upgrade/sell이 정상 작동하는지 확인 (fused cannon의 연기, fused arrow의 storm_arrow 시너지).
+
+2. [비주얼] enemy.js hitEnemy() — enemy.hp <= 0 블록(line 98-119) 안에서 close call 판정 추가. 조건: enemy.pathIndex >= state.path.length - 3 (출구 3칸 이내). 효과: (a) spawnExplosion(enemy.x, enemy.y, '#ff0000', 12)로 빨간 파티클 버스트, (b) state.screenShake = 6으로 가벼운 화면 흔들림, (c) spawnGoldPopup 위치에 "CLOSE CALL!" 텍스트 팝업 (기존 spawnGoldPopup과 유사한 spawnTextPopup 함수가 있으면 활용, 없으면 particles.js에 추가). 주의: boss 처치 시에도 close call 판정 가능하나 boss explosion이 이미 강력하므로 빨간 플래시만 추가하고 screenShake는 boss 기본값(18) 유지.
+```

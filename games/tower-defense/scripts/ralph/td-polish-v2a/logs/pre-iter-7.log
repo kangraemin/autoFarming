@@ -1,0 +1,34 @@
+현재 상태를 모두 파악했습니다. 미완료 7개 항목을 우선순위별로 정리하면:
+
+**DRY**: `_towerBaseType` 유틸리티 미통합 (11곳 중복)
+**UI**: landscape orientation lock, 타워 팝업 앵커링, 골드/라이프 강조
+**Visual**: 타워 idle 애니메이션, close call 피드백, Lives < 5 경고
+
+우선순위(DRY > UI > Visual)에 따라 다음 3개를 선택합니다:
+
+---
+
+```
+FEEDBACK: 
+1. [DRY] _towerBaseType() 유틸리티 통합 — synergy.js:52-54에 이미 정의된 `_towerBaseType(tower)` 함수를 전역으로 승격시키고, 다음 파일들의 인라인 ternary를 호출로 교체:
+   - input.js:191 `const baseTowerType = tower.fusedSpec ? tower.fusedSpec.baseType : tower.type` → `const baseTowerType = _towerBaseType(tower)`
+   - fusion.js:114, 128 동일 패턴 교체
+   - projectile.js:12, 24 인라인 ternary → `_towerBaseType(tower)` 호출
+   - tower.js:142 동일 교체 (136번 줄의 `tower.fusedSpec?.baseType === 'arrow'` 패턴도 `_towerBaseType(tower) === 'arrow'`로 통일)
+   - wave.js:115 `const type = t.fusedSpec ? t.fusedSpec.baseType : t.type` → `const type = _towerBaseType(t)`
+   - renderer.js:301 동일 교체
+   주의: synergy.js의 기존 _towerBaseType 정의는 유지하되, index.html에서 synergy.js가 다른 파일보다 먼저 로드되는지 확인할 것. 로드 순서가 보장 안 되면 별도 utils.js로 분리하거나 window._towerBaseType으로 노출.
+
+2. [UI] landscape orientation lock — index.html에 `<meta name="screen-orientation" content="landscape">` 추가 및 portrait 감지 시 rotate prompt 표시:
+   - index.html에 rotate prompt div 추가: `<div id="rotate-prompt" class="rotate-prompt hidden">📱 가로 모드로 회전해주세요</div>`
+   - css/style.css에 `.rotate-prompt` 스타일 추가 (fixed, 전체 화면 덮기, z-index: 10000)
+   - `@media (orientation: portrait)` 미디어 쿼리로 `.rotate-prompt` 표시, `#game-container` 숨김
+   - 주의: 데스크탑에서는 portrait 비율이어도 rotate prompt가 뜨면 안 됨. `@media (orientation: portrait) and (max-width: 768px)` 또는 JS에서 touch 디바이스 체크.
+
+3. [UI] 타워 팝업 앵커링 — 현재 `.popup`이 fixed + flex center로 중앙 모달. 타워 위치 기반으로 변경:
+   - input.js의 showUpgradePopup()에서 tower의 canvas 좌표를 화면 좌표로 변환
+   - `.popup-content`를 absolute로 변경, tower 위치에서 60px 위에 배치
+   - 화면 밖으로 나가지 않도록 clamp 처리 (상단 넘치면 아래에 표시)
+   - `.popup`의 background overlay는 유지하되, `.popup-content`만 position 변경
+   - 주의: canvas 좌표 → 화면 좌표 변환 시 canvas의 getBoundingClientRect() 사용. 모바일에서 스크롤 오프셋 고려.
+```

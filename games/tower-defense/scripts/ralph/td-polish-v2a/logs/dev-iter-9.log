@@ -1,0 +1,3 @@
+워크로그 기록 완료.
+
+IMPROVED: getTowerBaseType 유틸리티 중복 제거(7파일), 타워 팝업 타워 위치 앵커링, 타워 idle scale bob 애니메이션 추가

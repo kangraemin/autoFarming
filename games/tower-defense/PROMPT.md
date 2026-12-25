@@ -30,7 +30,7 @@ Kingdom Rush / Bloons TD6 수준 퀄리티의 타워 디펜스 게임을 만든�
 - 차별화. 다른 디펜스 게임에 없는 우리만의 메카닉.
 
 ## 작업 디렉토리
-/Users/ram/programming/vibecoding/autoFarming/games/tower-defense/
+이 파일이 있는 폴더(`games/tower-defense/`). `ralph.sh`가 이 폴더로 옮긴 뒤 실행한다.
 
 ## 완료 조건
 prd.json의 모든 항목이 passes: true

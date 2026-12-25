@@ -1,0 +1,8 @@
+워크로그 기록 완료.
+
+구현한 3개 항목:
+- **landscape orientation lock** — portrait 감지 시 가로 전환 안내 오버레이 표시
+- **골드/라이프 강조 + Lives < 5 경고** — 골드 변경 시 flash, 라이프 <10 노란색, <5 빨간 펄스
+- **타워 idle 애니메이션** — Arrow 활 sway, Cannon 포신 sweep + 볼트 펄스
+
+IMPROVED: 가로모드 잠금, 골드/라이프 시각 피드백, Arrow·Cannon idle 애니메이션 추가

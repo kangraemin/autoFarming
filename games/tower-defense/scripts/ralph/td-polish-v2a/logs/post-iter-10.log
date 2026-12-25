@@ -1,0 +1,37 @@
+Now I have the full picture. Here's the judgment:
+
+## 검증 결과
+
+### 버그 수정 (4/4)
+- [DONE] wave.js: checkWaveEnd() 개별 lives 차감
+- [DONE] wave.js: getNextWavePreview()와 generateWave()가 `_buildWaveComposition()` 공유
+- [DONE] path.js: getPathPosition() 범위 초과 시 null 반환
+- [DONE] particles.js: 매 프레임 dead 파티클 filter 제거 (threshold 없음)
+
+### 성능 최적화 (3/3)
+- [DONE] renderer.js: offscreen canvas 배경 프리렌더 + resize 시만 재생성
+- [DONE] synergy.js: shadowBlur 제거됨
+- [DONE] soul.js/renderer.js: radial gradient 캐시 (`_soulGlowCache`, `_towerGlowCache`)
+
+### DRY 개선 (2/2)
+- [DONE] input.js: `handleCanvasInput(x, y)` 통합 함수 존재
+- [DONE] utils.js: `getTowerBaseType()` 유틸리티 함수 존재, 다수 파일에서 사용
+
+### UI 개선 (4/5)
+- [DONE] 로딩 화면 (CSS 스피너 + "Loading..." 텍스트)
+- [DONE] 패배 화면 통계 (도달 웨이브, 총 처치, 최다 타워)
+- [DONE] landscape orientation lock (meta tag + rotate prompt)
+- [DONE] 타워 팝업 타워 근처 앵커링 (20px offset, `transform: translate(-50%, -100%)`)
+- [TODO] **골드/라이프 시각적 강조** — 모든 `.stat`이 동일한 `font-size: 14px`. 색상/애니메이션 효과만 있고 크기 차별화 없음.
+
+### 비주얼 (3/4)
+- [TODO] **파티클 스케일링** — max 200 제한은 있으나, 후반 웨이브에서 파티클 수 감소 로직 없음
+- [DONE] 타워 idle 애니메이션 (0.02 scale bob, 사인파)
+- [DONE] close call 빨간 플래시 (`closeCallFlash` overlay)
+- [DONE] lives < 5 빨간 펄스 (`lives-critical` CSS 애니메이션)
+
+---
+
+```
+FAIL: 2개 항목 미완료 — [골드/라이프 표시 크기 강조], [후반 웨이브 파티클 수 감소]
+```

@@ -1,0 +1,45 @@
+## 검증 결과
+
+### 버그 수정 (4/4)
+| 항목 | 상태 | 근거 |
+|------|------|------|
+| wave.js checkWaveEnd() 개별 lives 차감 | [DONE] | `state.lives--` per enemy in loop |
+| wave.js preview/generate 동일 웨이브 테이블 | [DONE] | 둘 다 `_buildWaveComposition()` 호출 |
+| path.js getPathPosition() null 반환 | [DONE] | 범위 초과 시 `return null` |
+| particles.js 매 프레임 GC | [DONE] | `.filter(p => p.alive)` 무조건 실행, threshold 없음 |
+
+### 성능 최적화 (2/3)
+| 항목 | 상태 | 근거 |
+|------|------|------|
+| renderer.js offscreen canvas | [DONE] | `state._bgCanvas`에 프리렌더, `_bgDirty` 플래그로 resize 시만 재생성 |
+| synergy.js shadowBlur 제거 | [DONE] | shadowBlur 사용 없음 |
+| radial gradient 캐시 | **[TODO]** | soul.js는 `_getSoulGlowCache()`로 캐시됨. **renderer.js는 매 프레임 `createRadialGradient()` 호출** (tower aura, ice/lightning glow, cannonball) |
+
+### DRY 개선 (2/2)
+| 항목 | 상태 | 근거 |
+|------|------|------|
+| input.js handleCanvasInput 통합 | [DONE] | click/touch 모두 `handleCanvasInput(x, y)` 호출 |
+| _towerBaseType 유틸리티 | [DONE] | synergy.js에 정의, 여러 파일에서 사용 |
+
+### UI 개선 (0/5)
+| 항목 | 상태 | 근거 |
+|------|------|------|
+| 로딩 화면 | **[TODO]** | 스피너/로딩 텍스트 없음 |
+| 패배 화면 통계 | **[TODO]** | 웨이브+점수만 표시, 데미지/효과적 타워/팁 없음 |
+| landscape orientation | **[TODO]** | meta tag/rotate prompt 없음 |
+| 타워 팝업 앵커링 | **[TODO]** | 중앙 모달 그대로, 타워 근처 오프셋 없음 |
+| 골드/라이프 강조 | **[TODO]** | 모든 스탯 동일 크기(14px) |
+
+### 비주얼 (1/4)
+| 항목 | 상태 | 근거 |
+|------|------|------|
+| 파티클 max 200 제한 | [DONE] | `if (state.particles.length >= 200) return` |
+| 타워 idle 애니메이션 | **[TODO]** | scale bob 없음 |
+| close call 피드백 | **[TODO]** | 출구 근처 처치 시 빨간 플래시 없음 |
+| Lives < 5 경고 | **[TODO]** | 빨간 펄스 없음 |
+
+---
+
+```
+FAIL: 9개 항목 미완료 — radial gradient 캐시(renderer.js), 로딩 화면, 패배 화면 통계, landscape orientation, 타워 팝업 앵커링, 골드/라이프 강조, 타워 idle 애니메이션, close call 피드백, Lives<5 경고
+```

@@ -1,0 +1,35 @@
+## 분석 결과
+
+### 이미 완료된 항목 (코드 확인)
+
+| 항목 | 상태 | 근거 |
+|------|------|------|
+| wave.js checkWaveEnd() 개별 차감 | ✅ | `state.lives--` per enemy in loop |
+| wave.js preview/generate 동일 로직 | ✅ | `_buildWaveComposition()` 공유 |
+| path.js getPathPosition() null 반환 | ✅ | `if (index < 0 \|\| index >= ...) return null` |
+| particles.js 매 프레임 GC | ✅ | `.filter(p => p.alive)` 매 프레임, 200 cap 존재 |
+| renderer.js 배경 offscreen canvas | ✅ | `state._bgCanvas` + `_bgDirty` 패턴 |
+| synergy.js shadowBlur | ✅ | 사용하지 않음 |
+| soul.js radial gradient 캐시 | ✅ | `_getSoulGlowCache()` 존재 |
+| input.js 통합 핸들러 | ✅ | `handleCanvasInput(x, y)` 존재 |
+
+### 미완료 항목
+
+| 우선순위 | 항목 | 현재 상태 |
+|----------|------|-----------|
+| 성능 | renderer.js 타워 glow radial gradient | 매 프레임 생성 (lines 210, 329, 355) |
+| DRY | _towerBaseType() 추출 | 미확인 |
+| UI | 로딩 화면 | HTML/CSS 없음 |
+| UI | 패배 화면 통계 | generic overlay만 존재 |
+| UI | landscape orientation | meta tag/CSS 없음 |
+| UI | 타워 팝업 앵커링 | 미확인 |
+| UI | 골드/라이프 강조 | 미확인 |
+| 비주얼 | 타워 idle 애니메이션 | 미확인 |
+| 비주얼 | close call 피드백 | 미확인 |
+| 비주얼 | Lives<5 경고 | 미확인 |
+
+### 우선순위 선정: 성능 1개 + UI 2개
+
+```
+FEEDBACK: (1) renderer.js 타워 glow radial gradient 캐시 — drawTowers()(line 210), drawIceTower()(line 329), drawLightningTower()(line 355)에서 매 프레임 createRadialGradient() 호출 중. soul.js의 _getSoulGlowCache() 패턴과 동일하게, 타워 타입+반지름 키로 offscreen canvas에 glow를 프리렌더하고 drawImage()로 대체. resize 시 캐시 무효화. regression 주의: 타워 크기가 업그레이드로 변하면 캐시 키에 크기 포함 필요. (2) index.html + css/style.css 로딩 화면 추가 — #loading-screen div(CSS 스피너 + "Loading..." 텍스트)를 body 첫 자식으로 추가. style.css에 스피너 애니메이션. game.js 초기화 완료 시 display:none 처리. 기존 #app 렌더링에 영향 없도록 position:fixed z-index 최상위. (3) index.html + js/input.js 패배 화면 통계 — 기존 #overlay 구조를 확장하여 showOverlay() 호출 시 도달 웨이브(state.wave), 처치 수, 가장 많이 사용한 타워 타입을 표시. overlay HTML에 stats 영역 추가, showOverlay()에서 stats 데이터 바인딩. 기존 승리/일시정지 overlay와 구분 필요 — gameOver 플래그로 분기.
+```

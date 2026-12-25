@@ -1,0 +1,35 @@
+4개 버그 항목 모두 확인 완료. 현재 상태 분석:
+
+**버그 1 — `wave.js:checkWaveEnd()` (line 92-93)**
+`state.lives -= leaked`로 웨이브 종료 시 벌크 차감. 적이 출구 도달하는 순간 실시간으로 차감해야 함.
+
+**버그 2 — `wave.js` preview vs generate 불일치 (line 2-21 vs 23-43)**
+`getNextWavePreview()`는 deterministic (modular 조건), `generateWave()`는 `Math.random()` 사용. 완전히 다른 구성 생성.
+
+**버그 3 — `path.js:getPathPosition()` (line 18-22)**
+범위 초과 시 첫/끝 포인트로 clamping. `null` 반환해야 함.
+
+**버그 4 — `particles.js:updateParticles()` (line 108-109)**
+`state.particles.length > 500`일 때만 GC. 매 프레임 정리해야 함.
+
+---
+
+```
+FEEDBACK: 버그 3개 수정 (우선순위 순):
+
+1. wave.js — checkWaveEnd()의 벌크 lives 차감을 제거하고, 적이 출구 도달하는 시점에 개별 차감하도록 변경.
+   - checkWaveEnd() line 92-93의 `const leaked = ...filter(e => e.reached).length; state.lives -= leaked;` 삭제.
+   - 적이 출구 도달하는 로직이 있는 곳(enemy update 루프)에서 `e.reached = true` 설정하는 시점에 `state.lives--; updateUI();` 추가.
+   - 해당 위치를 찾으려면 enemy.reached를 true로 설정하는 코드를 grep할 것 (아마 game.js나 enemy.js의 updateEnemies 함수).
+   - lives <= 0 즉시 gameover 체크도 그 시점에 해야 함. checkWaveEnd()의 gameover 로직(line 98-104)은 유지하되 leaked 차감 부분만 제거.
+   - regression 주의: checkWaveEnd()의 나머지 로직(웨이브 클리어 보너스, 스테이지 클리어 체크)은 그대로 유지.
+
+2. wave.js — getNextWavePreview()와 generateWave()의 적 구성 통일.
+   - generateWave()의 Math.random() 기반 타입 결정(line 32-34)을 getNextWavePreview()의 deterministic 로직(line 7-14)과 동일하게 변경.
+   - 즉 generateWave()에서: `if (waveNum % 5 === 0 && i === baseCount - 1) type = 'boss'; else if (waveNum >= 5 && i % 5 === 4) type = 'tank'; else if (waveNum >= 3 && i % 3 === 2) type = 'fast';`
+   - hpScale, stageScale, createEnemy 호출은 그대로 유지.
+
+3. path.js — getPathPosition() 범위 초과 시 null 반환.
+   - line 19-20의 clamping을 `return null;`로 변경.
+   - regression 주의: getPathPosition()의 호출부에서 null 체크가 필요할 수 있음. 호출부를 grep해서 null 처리 추가할 것.
+```

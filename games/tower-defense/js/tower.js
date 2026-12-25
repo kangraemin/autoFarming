@@ -37,7 +37,9 @@ function upgradeTower(tower) {
 
   state.gold -= cost;
   tower.level++;
-  tower.damage = template.upgradeDamage(tower.level);
+  // 합성한 타워는 업그레이드해도 합성 데미지 배율을 유지한다
+  const recipe = tower.fusedSpec && FUSION_RECIPES.find(r => r.id === tower.fusedSpec.id);
+  tower.damage = Math.floor(template.upgradeDamage(tower.level) * (recipe ? recipe.statMult.damage : 1));
   tower.range += 0.2;
   tower.fireRate *= 1.1;
   if (typeof playUpgrade === 'function') playUpgrade();

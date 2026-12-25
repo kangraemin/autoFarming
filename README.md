@@ -83,7 +83,6 @@ cd games/tower-defense
 Before you start:
 
 - The agent may edit files and run shell commands, and the prompt tells it to **commit and push after every item**. Use your own fork.
-- `PROMPT.md` contains the original author's working directory. Change it to yours.
 
 ## Project layout
 
@@ -102,7 +101,6 @@ games/
 ## Status and known gaps
 
 - **In progress.** 13 of the 24 checklist items are marked as passed. Background music, a main menu, a tutorial and mobile work are among the open ones.
-- **Upgrading a fused tower loses its damage bonus.** `upgradeTower()` in [`tower.js`](games/tower-defense/js/tower.js) resets damage to the plain tower's value. Until that is fixed, upgrade first and fuse afterwards.
 - **Only stage stars are saved.** The fusion codex starts empty again when you reload the page.
 - **The Phaser port will not look right from a clone.** It loads image sprites that are excluded from the repo, and it does not have souls, fusion, synergies or skills yet.
-- **There are no automated tests.**
+- **Only one automated check.** `node games/tower-defense/tests/fusion-upgrade.test.js` checks that fused towers keep their damage bonus when upgraded. Nothing else is tested.

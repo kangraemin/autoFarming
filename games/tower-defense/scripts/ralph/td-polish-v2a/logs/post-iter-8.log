@@ -1,0 +1,45 @@
+## 검증 결과
+
+### 버그 수정 (4/4)
+| # | 항목 | 상태 |
+|---|------|------|
+| 1 | wave.js: checkWaveEnd() 개별 lives 차감 | [DONE] |
+| 2 | wave.js: getNextWavePreview()/generateWave() 동일 웨이브 테이블 | [DONE] |
+| 3 | path.js: getPathPosition() 범위 초과 시 null 반환 | [DONE] |
+| 4 | particles.js: 매 프레임 dead 파티클 정리 (threshold 없음) | [DONE] |
+
+### 성능 최적화 (3/3)
+| # | 항목 | 상태 |
+|---|------|------|
+| 5 | renderer.js: offscreen canvas 배경 프리렌더 | [DONE] |
+| 6 | synergy.js: shadowBlur 제거 | [DONE] |
+| 7 | radial gradient 캐시 (soul.js + renderer.js) | [DONE] |
+
+### DRY 개선 (1/2)
+| # | 항목 | 상태 |
+|---|------|------|
+| 8 | input.js: handleCanvasInput() 통합 | [DONE] |
+| 9 | _towerBaseType() 유틸리티 함수로 중복 제거 | [TODO] — synergy.js에만 존재, 나머지 4+곳에서 인라인 중복 유지 |
+
+### UI 개선 (4/5)
+| # | 항목 | 상태 |
+|---|------|------|
+| 10 | 로딩 화면 (스피너 + 텍스트) | [DONE] |
+| 11 | 패배 화면 통계/팁 | [DONE] |
+| 12 | landscape orientation lock | [DONE] |
+| 13 | 타워 팝업 타워 근처 앵커링 | [TODO] — 중앙 모달 유지, 60px 오프셋 미적용 |
+| 14 | 골드/라이프 시각적 강조 | [DONE] |
+
+### 비주얼 (2/4)
+| # | 항목 | 상태 |
+|---|------|------|
+| 15 | 파티클 max 200 제한 | [DONE] |
+| 16 | 타워 idle 애니메이션 (scale bob 2%) | [TODO] — 회전 sway만 있고 scale 변동 없음 |
+| 17 | close call 피드백 (출구 근처 처치 시 빨간 플래시) | [TODO] — 미구현 |
+| 18 | Lives < 5 빨간 펄스 경고 | [DONE] |
+
+---
+
+```
+FAIL: 4개 항목 미완료 — [_towerBaseType 유틸리티 중복 제거], [타워 팝업 앵커링], [타워 idle scale bob], [close call 피드백]
+```

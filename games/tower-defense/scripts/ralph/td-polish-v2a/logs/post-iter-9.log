@@ -1,0 +1,35 @@
+Now I have all the information needed. Let me compile the results.
+
+## 검증 결과
+
+### 버그 수정
+- [DONE] wave.js: `checkWaveEnd()` — `state.lives--` 개별 차감 (line 98)
+- [DONE] wave.js: `getNextWavePreview()`와 `generateWave()` 모두 `_buildWaveComposition(waveNum)` 호출 (line 23, 34)
+- [DONE] path.js: `getPathPosition()` — `index >= state.path.length` 시 `null` 반환 (line 19)
+- [DONE] particles.js: 매 프레임 `state.particles.filter(p => p.alive)` (line 109), 500 threshold 없음
+
+### 성능 최적화
+- [DONE] renderer.js: `state._bgCanvas` offscreen canvas로 배경 프리렌더, `_bgDirty` 시만 재생성 (line 971-982)
+- [DONE] synergy.js: `ctx.shadowBlur` 없음 (grep 결과 0건)
+- [DONE] soul.js: `_getSoulGlowCache()` 사용, 캐시된 `glowCanvas`/`coreCanvas`로 drawImage (line 120-134)
+
+### DRY 개선
+- [DONE] input.js: `handleCanvasInput(x, y)` 함수 존재 (line 16), click(line 56)과 touch(line 76)에서 호출
+- [DONE] `getTowerBaseType()` 유틸리티 함수 utils.js에 존재 (line 7), input.js/fusion.js/tower.js/renderer.js/synergy.js에서 사용
+
+### UI 개선
+- [DONE] index.html: 로딩 화면 존재 (`loading-screen`, `loading-spinner`, `Loading...`) (line 14-18)
+- [DONE] 패배 화면: wave.js에서 `statsHTML` 생성 — 도달 웨이브, 총 처치, 최다 타워 표시 (line 122-126), `overlay-stats` div에 렌더링
+- [DONE] landscape orientation: meta tag (line 6-8) + portrait orientation warning (line 31-34) + CSS media query (line 711-713)
+- [DONE] input.js: 타워 팝업 "Anchor popup near tower" (line 226) — canvas 좌표 기반 위치 계산
+- [TODO] 골드/라이프 시각적 강조: color/glow 효과는 있으나 "다른 스탯보다 크게" 표시되지 않음. 모든 `.stat`이 동일한 `font-size: 14px`
+
+### 비주얼
+- [DONE] particles.js: `state.particles.length >= 200` 제한 (line 3)
+- [DONE] renderer.js: idle scale bob — `0.02 * Math.sin(...)` (line 278), 2% 크기 변동
+- [TODO] "close call" 피드백: 출구 근처 적 처치 시 빨간 플래시 코드 없음
+- [TODO] Lives < 5 빨간 펄스 경고: CSS에 `lives-critical` 애니메이션 있으나, renderer.js에 캔버스 기반 빨간 펄스 오버레이 없음. UI 텍스트 강조만 존재
+
+---
+
+`FAIL: 3개 항목 미완료 — [골드/라이프 크기 강조], [close call 피드백], [Lives < 5 빨간 펄스 경고(캔버스)]`

@@ -1,0 +1,35 @@
+## 검증 결과
+
+### 버그 수정
+- [DONE] wave.js: checkWaveEnd() 개별 lives 차감
+- [DONE] wave.js: getNextWavePreview()/generateWave() 동일 _buildWaveComposition() 사용
+- [DONE] path.js: getPathPosition() 범위 초과 시 null 반환
+- [TODO] particles.js: 500 threshold 여전히 존재 — 매 프레임 정리 아님
+
+### 성능 최적화
+- [TODO] renderer.js: offscreen canvas 없음 — 배경 매 프레임 재렌더링
+- [TODO] synergy.js: ctx.shadowBlur = 10, 12 여전히 사용 중
+- [TODO] soul.js/renderer.js: radial gradient 캐시 없음 — 매 프레임 생성
+
+### DRY 개선
+- [TODO] input.js: handleCanvasInput() 없음 — click/touch 로직 중복
+- [DONE] _towerBaseType(): synergy.js에 유틸리티 함수 존재 (다른 파일에 인라인 중복은 있으나 함수 자체는 존재)
+
+### UI 개선
+- [TODO] 로딩 화면 없음
+- [TODO] 패배 화면: 웨이브/점수만 표시, 총 데미지/효과적 타워/팁 없음
+- [TODO] landscape orientation lock 없음
+- [TODO] 타워 팝업 중앙 모달 — 타워 근처 앵커링 없음
+- [TODO] 골드/라이프 동일 스타일 — 강조 없음
+
+### 비주얼
+- [TODO] 파티클 제한 500 (200이어야 함), 웨이브별 감소 없음
+- [TODO] 타워 idle 애니메이션 없음
+- [TODO] close call 피드백 없음
+- [TODO] lives < 5 경고 없음
+
+---
+
+```
+FAIL: 15개 항목 미완료 — particles.js GC threshold, offscreen canvas, shadowBlur 제거, gradient 캐시, handleCanvasInput 통합, 로딩 화면, 패배 화면 통계, landscape lock, 타워 팝업 앵커링, 골드/라이프 강조, 파티클 max 200, 타워 idle 애니메이션, close call 피드백, lives 경고
+```
