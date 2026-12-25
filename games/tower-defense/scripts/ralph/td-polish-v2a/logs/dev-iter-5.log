@@ -1,3 +1,0 @@
-워크로그 기록 완료.
-
-IMPROVED: 번개 투사체 shadowBlur→밝은 stroke 대체, 소울 드롭 그라디언트 offscreen 캐싱, click/touch 핸들러 통합
